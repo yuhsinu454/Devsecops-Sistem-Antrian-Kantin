@@ -4,118 +4,122 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistem Antrean Kantin</title>
-    
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="icon" href="data:,">
-    
+
     <style>
         body { background-color: #f4f7f6; font-family: 'Poppins', sans-serif; }
         .navbar { background-color: #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .navbar-brand { color: #ff6b6b !important; font-weight: 700; font-size: 1.5rem; }
+        .navbar-brand { color: #ff6b6b !important; font-weight: 700; font-size: 1.4rem; }
         .section-title { font-weight: 600; color: #2d3436; border-bottom: 3px solid #ff6b6b; display: inline-block; padding-bottom: 5px; }
-        .menu-card { border: none; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: all 0.3s ease; background: #fff; }
-        .menu-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
-        .menu-card img { height: 160px; object-fit: cover; }
-        .price-tag { color: #ff6b6b; font-weight: 600; font-size: 1.1rem; }
-        .btn-order { background-color: #ff6b6b; color: white; border-radius: 20px; padding: 6px 20px; font-weight: 500; border: none; transition: 0.2s; }
+        .menu-card { border: none; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.04); transition: all 0.25s ease; background: #fff; }
+        .menu-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .menu-card img { height: 160px; object-fit: cover; width: 100%; }
+        .price-tag { color: #ff6b6b; font-weight: 600; font-size: 1.05rem; }
+        .btn-order { background-color: #ff6b6b; color: white; border-radius: 20px; padding: 6px 18px; font-weight: 500; border: none; transition: 0.2s; }
         .btn-order:hover { background-color: #ff4757; color: white; }
         .queue-card { border: none; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden; }
         .queue-header { background: linear-gradient(135deg, #1dd1a1, #10ac84); color: white; padding: 1rem; }
-        .active-number { font-size: 5.5rem; font-weight: 700; color: #2d3436; margin: 0; line-height: 1; }
-        .queue-list-item { font-weight: 500; color: #636e72; }
+        .active-number { font-size: 4.5rem; font-weight: 700; color: #10ac84; margin: 0; line-height: 1.1; }
+        .stat-card { border: none; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+        .nav-pills .nav-link.active { background-color: #ff6b6b; }
+        .nav-pills .nav-link { color: #2d3436; font-weight: 500; }
     </style>
 </head>
 <body>
 
-    <!-- Bagian Header -->
+    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg sticky-top mb-4">
         <div class="container">
             <span class="navbar-brand">
                 <i class="fa-solid fa-utensils me-2"></i>Kantin Cepat Saji
             </span>
-            <div class="d-flex">
-                <button class="btn btn-outline-dark rounded-pill position-relative" data-bs-toggle="modal" data-bs-target="#modalKeranjang">
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <!-- Tab Navigasi Khusus Admin -->
+                <ul class="nav nav-pills me-2 d-none" id="admin-tabs">
+                    <li class="nav-item">
+                        <button class="nav-link btn-sm py-1 px-3 active" data-tab="buyer">
+                            <i class="fa-solid fa-store me-1"></i>Pembeli
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link btn-sm py-1 px-3" data-tab="seller">
+                            <i class="fa-solid fa-cash-register me-1"></i>Penjual
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link btn-sm py-1 px-3" data-tab="admin">
+                            <i class="fa-solid fa-shield-halved me-1"></i>Admin
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tombol Keranjang (tampil di mode pembeli) -->
+                <button id="btn-keranjang" class="btn btn-outline-dark rounded-pill position-relative btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#modalKeranjang">
                     <i class="fa-solid fa-basket-shopping me-1"></i> Keranjang
                     <span id="badge-keranjang" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
                 </button>
+
+                <!-- Tombol Login Staff -->
+                <button id="btn-login-modal" class="btn btn-dark rounded-pill btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#modalLogin">
+                    <i class="fa-solid fa-user-lock me-1"></i> Login Staff
+                </button>
+
+                <!-- Info User & Logout (muncul setelah login) -->
+                <div id="user-session-bar" class="d-none align-items-center gap-2">
+                    <span id="user-role-badge" class="badge bg-dark rounded-pill px-3 py-2"></span>
+                    <button id="btn-logout" class="btn btn-outline-danger rounded-pill btn-sm px-3">
+                        <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+                    </button>
+                </div>
             </div>
         </div>
     </nav>
 
-    <!-- Konten Utama -->
+    <!-- Notifikasi Toast/Alert -->
     <div class="container">
+        <div id="global-alert" class="alert d-none alert-dismissible fade show shadow-sm" role="alert">
+            <span id="global-alert-text"></span>
+            <button type="button" class="btn-close" id="btn-close-alert" aria-label="Close"></button>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 1: MODE PEMBELI (PUBLIK & ADMIN) ==================== -->
+    <div class="container" id="view-buyer">
         <div class="row">
-            
-            <!-- Sisi Kiri: Daftar Menu -->
+            <!-- Kiri: Katalog Menu -->
             <div class="col-lg-8 col-md-7 mb-4">
-                <h4 class="section-title mb-4">Pilih Menu Favoritmu</h4>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="section-title mb-0">Pilih Menu Favoritmu</h4>
+                    <span class="text-muted small">Tanpa perlu login</span>
+                </div>
                 <div class="row" id="menu-container">
-                    
-                    <div class="col-xl-4 col-lg-6 col-sm-6 mb-4">
-                        <div class="menu-card h-100 d-flex flex-column">
-                            <img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60" alt="Ayam Geprek">
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-title fw-bold mb-1">Ayam Geprek</h5>
-                                <p class="card-text text-muted small mb-2">Ayam krispi sambal bawang.</p>
-                                <div class="mt-auto d-flex justify-content-between align-items-center">
-                                    <span class="price-tag">Rp 15.000</span>
-                                    <button class="btn-order" onclick="tambahPesanan('Ayam Geprek', 15000)"><i class="fa-solid fa-plus"></i> Add</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-xl-4 col-lg-6 col-sm-6 mb-4">
-                        <div class="menu-card h-100 d-flex flex-column">
-                            <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60" alt="Es Teh Manis">
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-title fw-bold mb-1">Es Teh Manis</h5>
-                                <p class="card-text text-muted small mb-2">Teh melati seduh segar.</p>
-                                <div class="mt-auto d-flex justify-content-between align-items-center">
-                                    <span class="price-tag">Rp 4.000</span>
-                                    <button class="btn-order" onclick="tambahPesanan('Es Teh Manis', 4000)"><i class="fa-solid fa-plus"></i> Add</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-xl-4 col-lg-6 col-sm-6 mb-4">
-                        <div class="menu-card h-100 d-flex flex-column">
-                            <img src="https://images.unsplash.com/photo-1564834724105-918b73d1b9e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60" alt="Nasi Goreng">
-                            <div class="card-body d-flex flex-column">
-                                <h5 class="card-title fw-bold mb-1">Nasi Goreng</h5>
-                                <p class="card-text text-muted small mb-2">Nasi goreng telur sosis.</p>
-                                <div class="mt-auto d-flex justify-content-between align-items-center">
-                                    <span class="price-tag">Rp 18.000</span>
-                                    <button class="btn-order" onclick="tambahPesanan('Nasi Goreng', 18000)"><i class="fa-solid fa-plus"></i> Add</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
+                    <div class="col-12 text-center text-muted py-5">Memuat daftar menu...</div>
                 </div>
             </div>
 
-            <!-- Sisi Kanan: Status Antrean -->
-            <div class="col-lg-4 col-md-5">
-                <div class="queue-card bg-white position-sticky" style="top: 80px;">
+            <!-- Kanan: Status Antrean Real-Time -->
+            <div class="col-lg-4 col-md-5 mb-4">
+                <div class="queue-card bg-white position-sticky" style="top: 85px;">
                     <div class="queue-header text-center">
                         <h5 class="mb-0 fw-bold"><i class="fa-solid fa-bullhorn me-2"></i>Antrean Dipanggil</h5>
                     </div>
                     <div class="card-body text-center py-4">
                         <p class="text-muted mb-1 small">Nomor Antrean Saat Ini</p>
-                        <h1 class="active-number text-success mb-2" id="nomor-panggilan">A03</h1>
-                        <p class="text-muted small mb-4">Silakan menuju kasir.</p>
+                        <h1 class="active-number mb-2" id="nomor-panggilan">-</h1>
+                        <p class="text-muted small mb-4" id="status-panggilan-text">Belum ada antrean dipanggil.</p>
                         <hr class="text-muted">
                         <div class="text-start mt-3">
-                            <h6 class="fw-bold mb-3">Menunggu Giliran:</h6>
-                            <ul class="list-group list-group-flush">
-                                <li class="list-group-item d-flex justify-content-between align-items-center px-0 border-0">
-                                    <span class="fw-bold fs-5">A04</span>
-                                    <span class="badge bg-warning text-dark rounded-pill py-2 px-3">Persiapan</span>
-                                </li>
+                            <h6 class="fw-bold mb-3 d-flex justify-content-between align-items-center">
+                                <span>Menunggu Giliran:</span>
+                                <span class="badge bg-light text-dark border" id="jumlah-menunggu">0</span>
+                            </h6>
+                            <ul class="list-group list-group-flush" id="daftar-menunggu">
+                                <li class="list-group-item text-muted small text-center border-0">Belum ada antrean menunggu.</li>
                             </ul>
                         </div>
                     </div>
@@ -124,22 +128,181 @@
         </div>
     </div>
 
-    <!-- POP-UP (MODAL) KERANJANG -->
-    <div class="modal fade" id="modalKeranjang" tabindex="-1" aria-labelledby="modalKeranjangLabel" aria-hidden="true">
+    <!-- ==================== VIEW 2: PANEL PENJUAL KANTIN (PENJUAL & ADMIN) ==================== -->
+    <div class="container d-none" id="view-seller">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h4 class="section-title mb-1">Panel Penjual Kantin</h4>
+                <p class="text-muted small mb-0">Kelola antrean pesanan masuk dan pantau rekap penjualan harian.</p>
+            </div>
+            <button id="btn-refresh-seller" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                <i class="fa-solid fa-rotate me-1"></i> Muat Ulang
+            </button>
+        </div>
+
+        <!-- Ringkasan Statistik -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card stat-card p-3">
+                    <span class="text-muted small">Antrean Aktif</span>
+                    <h3 class="fw-bold text-warning mb-0" id="stat-aktif">0</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card p-3">
+                    <span class="text-muted small">Pesanan Selesai</span>
+                    <h3 class="fw-bold text-success mb-0" id="stat-selesai">0</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card stat-card p-3">
+                    <span class="text-muted small">Total Pendapatan (Selesai)</span>
+                    <h3 class="fw-bold text-danger mb-0" id="stat-pendapatan">Rp 0</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daftar Antrean Aktif -->
+        <div class="card stat-card mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="fw-bold mb-0"><i class="fa-solid fa-bell text-danger me-2"></i>Antrean Pesanan Masuk</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Antrean</th>
+                            <th>Rincian Pesanan</th>
+                            <th>Catatan</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-active-orders">
+                        <tr><td colspan="6" class="text-center text-muted py-4">Belum ada pesanan aktif.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Riwayat Penjualan Selesai -->
+        <div class="card stat-card mb-5">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i>Riwayat Penjualan (Selesai)</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Antrean</th>
+                            <th>Rincian Pesanan</th>
+                            <th>Total</th>
+                            <th>Waktu</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-completed-orders">
+                        <tr><td colspan="5" class="text-center text-muted py-4">Belum ada riwayat penjualan selesai.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW 3: PANEL ADMIN SISTEM (ADMIN ONLY) ==================== -->
+    <div class="container d-none" id="view-admin">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h4 class="section-title mb-1">Panel Admin Sistem</h4>
+                <p class="text-muted small mb-0">Kelola katalog menu, akun sistem, dan akses dashboard monitoring.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="http://localhost:3001" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                    <i class="fa-solid fa-chart-line me-1"></i> Grafana
+                </a>
+                <a href="http://localhost:9090" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                    <i class="fa-solid fa-fire me-1"></i> Prometheus
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <!-- Tambah & Kelola Menu -->
+            <div class="col-lg-7">
+                <div class="card stat-card p-4 mb-4">
+                    <h6 class="fw-bold mb-3"><i class="fa-solid fa-plus-circle text-danger me-2"></i>Tambah Menu Baru</h6>
+                    <form id="form-add-menu" class="row g-2">
+                        <div class="col-sm-6">
+                            <input type="text" id="input-menu-nama" class="form-control" placeholder="Nama Menu (cth: Mie Goreng)" required maxlength="100">
+                        </div>
+                        <div class="col-sm-4">
+                            <input type="number" id="input-menu-harga" class="form-control" placeholder="Harga (Rp)" required min="500" max="1000000" step="500">
+                        </div>
+                        <div class="col-sm-2 d-grid">
+                            <button type="submit" class="btn btn-order rounded-3">Tambah</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card stat-card">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold mb-0"><i class="fa-solid fa-burger text-danger me-2"></i>Daftar Menu Kantin</h6>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Menu</th>
+                                    <th>Harga</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-admin-menus"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daftar Akun RBAC -->
+            <div class="col-lg-5">
+                <div class="card stat-card">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="fw-bold mb-0"><i class="fa-solid fa-users-gear text-dark me-2"></i>Akun Terdaftar (RBAC)</h6>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Role</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-admin-users"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KERANJANG ==================== -->
+    <div class="modal fade" id="modalKeranjang" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 rounded-4 shadow">
                 <div class="modal-header border-bottom-0 pb-0">
-                    <h5 class="modal-title fw-bold" id="modalKeranjangLabel">
+                    <h5 class="modal-title fw-bold">
                         <i class="fa-solid fa-cart-shopping text-danger me-2"></i>Keranjang Pesanan
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <ul class="list-group list-group-flush mb-3" id="daftar-isi-keranjang">
-                        <li class="list-group-item text-center text-muted py-4 border-0" id="pesan-kosong">
-                            Wah, keranjangmu masih kosong nih!
-                        </li>
-                    </ul>
+                    <ul class="list-group list-group-flush mb-3" id="daftar-isi-keranjang"></ul>
+                    <div class="mb-3">
+                        <label for="input-catatan" class="form-label small text-muted">Catatan Pesanan (opsional)</label>
+                        <input type="text" id="input-catatan" class="form-control form-control-sm" placeholder="Contoh: sambal dipisah, es sedikit" maxlength="200">
+                    </div>
                     <div class="d-flex justify-content-between align-items-center fw-bold fs-5 mt-3 pt-3 border-top">
                         <span>Total:</span>
                         <span class="text-danger" id="total-harga-keranjang">Rp 0</span>
@@ -147,96 +310,731 @@
                 </div>
                 <div class="modal-footer border-top-0 pt-0">
                     <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
-                    <button type="button" class="btn btn-order px-4 rounded-pill" onclick="prosesCheckout()">Bayar & Antre</button>
+                    <button type="button" class="btn btn-order px-4 rounded-pill" id="btn-checkout">Bayar & Antre</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL LOGIN STAFF ==================== -->
+    <div class="modal fade" id="modalLogin" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 rounded-4 shadow">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-lock text-danger me-2"></i>Login Staff</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="form-login">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="login-username" class="form-label small">Username</label>
+                            <input type="text" id="login-username" class="form-control" placeholder="penjual01 / admin01" required autocomplete="username">
+                        </div>
+                        <div class="mb-2">
+                            <label for="login-password" class="form-label small">Password</label>
+                            <input type="password" id="login-password" class="form-control" placeholder="Masukkan password" required autocomplete="current-password">
+                        </div>
+                        <div id="login-error" class="text-danger small d-none mt-2"></div>
+                    </div>
+                    <div class="modal-footer border-top-0 pt-0">
+                        <button type="submit" class="btn btn-dark w-100 rounded-pill">Masuk</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Script Logika Frontend yang Terhubung ke Backend -->
     <script>
+        const DEFAULT_IMAGES = new Map([
+            ['Ayam Geprek', 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60'],
+            ['Es Teh Manis', 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60'],
+            ['Nasi Goreng', 'https://images.unsplash.com/photo-1564834724105-918b73d1b9e0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60']
+        ]);
+
+        const FALLBACK_IMAGE = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">' +
+            '<rect width="400" height="200" fill="#ffe3e3"/>' +
+            '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ff6b6b" font-family="sans-serif" font-size="22" font-weight="bold">Menu Kantin</text>' +
+            '</svg>'
+        );
+
+        let allMenus = [];
         let daftarPesanan = [];
-        let totalHarga = 0;
+        let currentUser = null;
+        let activeTab = 'buyer';
 
         function formatRupiah(angka) {
-            return "Rp " + angka.toLocaleString('id-ID');
+            return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
         }
 
-        function tambahPesanan(namaMenu, harga) {
-            daftarPesanan.push({ nama: namaMenu, harga: harga });
-            totalHarga += harga;
-            document.getElementById('badge-keranjang').innerText = daftarPesanan.length;
-            updateTampilanKeranjang();
+        function getToken() {
+            return sessionStorage.getItem('kantin_jwt');
         }
 
-        function updateTampilanKeranjang() {
-            const wadahKeranjang = document.getElementById('daftar-isi-keranjang');
-            const pesanKosong = document.getElementById('pesan-kosong');
-            
-            if(daftarPesanan.length > 0) {
-                if(pesanKosong) pesanKosong.style.display = 'none';
+        function authHeaders() {
+            const token = getToken();
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers.Authorization = 'Bearer ' + token;
+            return headers;
+        }
+
+        function showAlert(message, type = 'success') {
+            const box = document.getElementById('global-alert');
+            const text = document.getElementById('global-alert-text');
+            box.className = `alert alert-${type} alert-dismissible fade show shadow-sm`;
+            text.textContent = message;
+        }
+
+        document.getElementById('btn-close-alert').addEventListener('click', () => {
+            document.getElementById('global-alert').classList.add('d-none');
+        });
+
+        // ==================== NAVIGASI & SESI ====================
+
+        function updateUIBasedOnRole() {
+            const viewBuyer = document.getElementById('view-buyer');
+            const viewSeller = document.getElementById('view-seller');
+            const viewAdmin = document.getElementById('view-admin');
+            const adminTabs = document.getElementById('admin-tabs');
+            const btnKeranjang = document.getElementById('btn-keranjang');
+            const btnLogin = document.getElementById('btn-login-modal');
+            const userBar = document.getElementById('user-session-bar');
+            const roleBadge = document.getElementById('user-role-badge');
+
+            viewBuyer.classList.add('d-none');
+            viewSeller.classList.add('d-none');
+            viewAdmin.classList.add('d-none');
+            adminTabs.classList.add('d-none');
+
+            if (!currentUser) {
+                btnLogin.classList.remove('d-none');
+                userBar.classList.add('d-none');
+                userBar.classList.remove('d-flex');
+                btnKeranjang.classList.remove('d-none');
+                viewBuyer.classList.remove('d-none');
+                return;
             }
 
-            wadahKeranjang.innerHTML = '';
-            daftarPesanan.forEach((item) => {
-                wadahKeranjang.innerHTML += `
-                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                        <div>
-                            <span class="fw-medium">${item.nama}</span>
-                        </div>
-                        <span class="text-muted">${formatRupiah(item.harga)}</span>
-                    </li>
-                `;
-            });
+            btnLogin.classList.add('d-none');
+            userBar.classList.remove('d-none');
+            userBar.classList.add('d-flex');
+            roleBadge.textContent = `${currentUser.username} (${currentUser.role.toUpperCase()})`;
 
-            document.getElementById('total-harga-keranjang').innerText = formatRupiah(totalHarga);
+            if (currentUser.role === 'penjual') {
+                btnKeranjang.classList.add('d-none');
+                viewSeller.classList.remove('d-none');
+                loadSellerOrders();
+            } else if (currentUser.role === 'admin') {
+                adminTabs.classList.remove('d-none');
+                if (activeTab === 'buyer') {
+                    btnKeranjang.classList.remove('d-none');
+                    viewBuyer.classList.remove('d-none');
+                } else if (activeTab === 'seller') {
+                    btnKeranjang.classList.add('d-none');
+                    viewSeller.classList.remove('d-none');
+                    loadSellerOrders();
+                } else {
+                    btnKeranjang.classList.add('d-none');
+                    viewAdmin.classList.remove('d-none');
+                    loadAdminPanel();
+                }
+            } else {
+                btnKeranjang.classList.remove('d-none');
+                viewBuyer.classList.remove('d-none');
+            }
         }
 
-        // FUNGSI INI YANG MENGIRIM DATA KE BACKEND ARVI
-        async function prosesCheckout() {
-            if(daftarPesanan.length === 0) {
-                alert("Keranjang masih kosong!");
+        document.querySelectorAll('#admin-tabs button[data-tab]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#admin-tabs button').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeTab = btn.getAttribute('data-tab');
+                updateUIBasedOnRole();
+            });
+        });
+
+        async function restoreSession() {
+            const token = getToken();
+            if (!token) {
+                currentUser = null;
+                updateUIBasedOnRole();
                 return;
             }
 
             try {
-                // Mengirim data pesanan ke server backend lokal (Docker / Node.js)
-                const respons = await fetch('/api/orders', {
-                    method: 'POST',
-                    headers: {
-                         'Content-Type': 'application/json'
-                 },
-                    body: JSON.stringify({ 
-                        items: daftarPesanan, 
-                        total: totalHarga 
-                    })
-                });
-
-
-                if (respons.ok) {
-                    const data = await respons.json();
-                    alert("Pesanan berhasil dikirim ke server! Nomor Antrean: " + (data.nomorAntrean || "A-XX"));
-                    
-                    // Reset keranjang
-                    daftarPesanan = [];
-                    totalHarga = 0;
-                    document.getElementById('badge-keranjang').innerText = '0';
-                    updateTampilanKeranjang();
-                    document.getElementById('daftar-isi-keranjang').innerHTML = '<li class="list-group-item text-center text-muted py-4 border-0">Keranjang sudah kosong kembali.</li>';
-                    
-                    // Tutup pop-up modal
-                    let modal = bootstrap.Modal.getInstance(document.getElementById('modalKeranjang'));
-                    modal.hide();
+                const res = await fetch('/api/me', { headers: authHeaders() });
+                if (res.ok) {
+                    const data = await res.json();
+                    currentUser = data.user;
+                    if (currentUser.role === 'penjual') activeTab = 'seller';
+                    if (currentUser.role === 'admin') activeTab = 'admin';
                 } else {
-                    alert("Server backend merespons, tetapi ada kendala dalam memproses pesanan.");
+                    sessionStorage.removeItem('kantin_jwt');
+                    currentUser = null;
                 }
-            } catch (error) {
-                console.error('Error:', error);
-                alert("Gagal terhubung ke server backend! Pastikan kontainer Docker backend sudah berjalan di port 3000.");
+            } catch {
+                currentUser = null;
+            }
+            updateUIBasedOnRole();
+            if (currentUser && currentUser.role === 'admin') {
+                document.querySelectorAll('#admin-tabs button').forEach((b) => {
+                    b.classList.toggle('active', b.getAttribute('data-tab') === activeTab);
+                });
             }
         }
+
+        document.getElementById('form-login').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errBox = document.getElementById('login-error');
+            errBox.classList.add('d-none');
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    errBox.textContent = data.error || 'Login gagal.';
+                    errBox.classList.remove('d-none');
+                    return;
+                }
+
+                sessionStorage.setItem('kantin_jwt', data.token);
+                currentUser = data.user;
+                activeTab = currentUser.role === 'admin' ? 'admin' : 'seller';
+
+                document.querySelectorAll('#admin-tabs button').forEach((b) => {
+                    b.classList.toggle('active', b.getAttribute('data-tab') === activeTab);
+                });
+
+                document.getElementById('form-login').reset();
+                const modal = bootstrap.Modal.getInstance(document.getElementById('modalLogin'));
+                if (modal) modal.hide();
+
+                updateUIBasedOnRole();
+                showAlert(`Berhasil masuk sebagai ${currentUser.username} (${currentUser.role}).`, 'success');
+            } catch {
+                errBox.textContent = 'Gagal terhubung ke server.';
+                errBox.classList.remove('d-none');
+            }
+        });
+
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            sessionStorage.removeItem('kantin_jwt');
+            currentUser = null;
+            activeTab = 'buyer';
+            updateUIBasedOnRole();
+            showAlert('Anda telah keluar dari sesi staff.', 'info');
+        });
+
+        // ==================== MODE PEMBELI ====================
+
+        async function loadMenus() {
+            try {
+                const res = await fetch('/api/menus');
+                if (!res.ok) return;
+                const data = await res.json();
+                allMenus = data.menus || [];
+                renderBuyerMenus();
+                if (currentUser && currentUser.role === 'admin') {
+                    renderAdminMenus();
+                }
+            } catch (err) {
+                console.error('Gagal memuat menu:', err);
+            }
+        }
+
+        function renderBuyerMenus() {
+            const container = document.getElementById('menu-container');
+            container.textContent = '';
+
+            const available = allMenus.filter((m) => m.tersedia);
+            if (available.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'col-12 text-center text-muted py-5';
+                empty.textContent = 'Belum ada menu tersedia saat ini.';
+                container.appendChild(empty);
+                return;
+            }
+
+            for (const menu of available) {
+                const col = document.createElement('div');
+                col.className = 'col-xl-4 col-lg-6 col-sm-6 mb-4';
+
+                const card = document.createElement('div');
+                card.className = 'menu-card h-100 d-flex flex-column';
+
+                const img = document.createElement('img');
+                img.src = DEFAULT_IMAGES.get(menu.nama_menu) || FALLBACK_IMAGE;
+                img.alt = menu.nama_menu;
+
+                const body = document.createElement('div');
+                body.className = 'card-body d-flex flex-column';
+
+                const title = document.createElement('h5');
+                title.className = 'card-title fw-bold mb-2';
+                title.textContent = menu.nama_menu;
+
+                const footer = document.createElement('div');
+                footer.className = 'mt-auto d-flex justify-content-between align-items-center pt-2';
+
+                const price = document.createElement('span');
+                price.className = 'price-tag';
+                price.textContent = formatRupiah(menu.harga);
+
+                const btn = document.createElement('button');
+                btn.className = 'btn-order btn-sm';
+                btn.type = 'button';
+                btn.textContent = '+ Add';
+                btn.addEventListener('click', () => tambahPesanan(menu));
+
+                footer.appendChild(price);
+                footer.appendChild(btn);
+                body.appendChild(title);
+                body.appendChild(footer);
+                card.appendChild(img);
+                card.appendChild(body);
+                col.appendChild(card);
+                container.appendChild(col);
+            }
+        }
+
+        function tambahPesanan(menu) {
+            daftarPesanan.push({ menu_id: menu.id, nama: menu.nama_menu, harga: menu.harga });
+            updateTampilanKeranjang();
+        }
+
+        function updateTampilanKeranjang() {
+            const badge = document.getElementById('badge-keranjang');
+            const list = document.getElementById('daftar-isi-keranjang');
+            const totalEl = document.getElementById('total-harga-keranjang');
+
+            badge.textContent = String(daftarPesanan.length);
+            list.textContent = '';
+
+            if (daftarPesanan.length === 0) {
+                const li = document.createElement('li');
+                li.className = 'list-group-item text-center text-muted py-4 border-0';
+                li.textContent = 'Wah, keranjangmu masih kosong nih!';
+                list.appendChild(li);
+                totalEl.textContent = formatRupiah(0);
+                return;
+            }
+
+            let totalHarga = 0;
+            daftarPesanan.forEach((item, index) => {
+                totalHarga += item.harga;
+                const li = document.createElement('li');
+                li.className = 'list-group-item d-flex justify-content-between align-items-center px-0';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'fw-medium';
+                nameSpan.textContent = item.nama;
+
+                const rightDiv = document.createElement('div');
+                rightDiv.className = 'd-flex align-items-center gap-2';
+
+                const priceSpan = document.createElement('span');
+                priceSpan.className = 'text-muted small';
+                priceSpan.textContent = formatRupiah(item.harga);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'btn btn-sm btn-outline-danger py-0 px-2 rounded-pill';
+                delBtn.textContent = '×';
+                delBtn.addEventListener('click', () => {
+                    daftarPesanan.splice(index, 1);
+                    updateTampilanKeranjang();
+                });
+
+                rightDiv.appendChild(priceSpan);
+                rightDiv.appendChild(delBtn);
+                li.appendChild(nameSpan);
+                li.appendChild(rightDiv);
+                list.appendChild(li);
+            });
+
+            totalEl.textContent = formatRupiah(totalHarga);
+        }
+
+        document.getElementById('btn-checkout').addEventListener('click', async () => {
+            if (daftarPesanan.length === 0) {
+                showAlert('Keranjang masih kosong!', 'warning');
+                return;
+            }
+
+            const catatan = document.getElementById('input-catatan').value.trim();
+
+            try {
+                const res = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ items: daftarPesanan, catatan })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showAlert(data.error || 'Gagal memproses pesanan.', 'danger');
+                    return;
+                }
+
+                daftarPesanan = [];
+                document.getElementById('input-catatan').value = '';
+                updateTampilanKeranjang();
+
+                const modal = bootstrap.Modal.getInstance(document.getElementById('modalKeranjang'));
+                if (modal) modal.hide();
+
+                showAlert(`Pesanan berhasil! Nomor Antrean kamu: ${data.nomorAntrean} (Total: ${formatRupiah(data.total)})`, 'success');
+                await loadPublicQueue();
+            } catch {
+                showAlert('Gagal terhubung ke server backend.', 'danger');
+            }
+        });
+
+        async function loadPublicQueue() {
+            try {
+                const res = await fetch('/api/queue');
+                if (!res.ok) return;
+                const data = await res.json();
+
+                const activeEl = document.getElementById('nomor-panggilan');
+                const activeText = document.getElementById('status-panggilan-text');
+                const waitingList = document.getElementById('daftar-menunggu');
+                const waitingCount = document.getElementById('jumlah-menunggu');
+
+                const diproses = data.diproses || [];
+                const menunggu = data.menunggu || [];
+
+                if (diproses.length > 0) {
+                    activeEl.textContent = diproses.map((d) => d.kode).join(', ');
+                    activeText.textContent = 'Pesanan sedang diproses / silakan menuju kasir.';
+                } else {
+                    activeEl.textContent = '-';
+                    activeText.textContent = 'Belum ada antrean yang sedang dipanggil.';
+                }
+
+                waitingCount.textContent = String(menunggu.length);
+                waitingList.textContent = '';
+
+                if (menunggu.length === 0) {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item text-muted small text-center border-0';
+                    li.textContent = 'Belum ada antrean menunggu.';
+                    waitingList.appendChild(li);
+                    return;
+                }
+
+                for (const q of menunggu) {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item d-flex justify-content-between align-items-center px-0 border-0';
+
+                    const codeSpan = document.createElement('span');
+                    codeSpan.className = 'fw-bold fs-5';
+                    codeSpan.textContent = q.kode;
+
+                    const badge = document.createElement('span');
+                    badge.className = 'badge bg-warning text-dark rounded-pill py-2 px-3';
+                    badge.textContent = 'Menunggu';
+
+                    li.appendChild(codeSpan);
+                    li.appendChild(badge);
+                    waitingList.appendChild(li);
+                }
+            } catch (err) {
+                console.error('Gagal memuat antrean:', err);
+            }
+        }
+
+        // ==================== PANEL PENJUAL ====================
+
+        async function loadSellerOrders() {
+            if (!currentUser || !['penjual', 'admin'].includes(currentUser.role)) return;
+
+            try {
+                const res = await fetch('/api/orders', { headers: authHeaders() });
+                if (res.status === 401 || res.status === 403) {
+                    showAlert('Sesi staff berakhir atau akses ditolak.', 'warning');
+                    return;
+                }
+                const data = await res.json();
+
+                document.getElementById('stat-aktif').textContent = String(data.summary.antreanAktif);
+                document.getElementById('stat-selesai').textContent = String(data.summary.transaksiSelesai);
+                document.getElementById('stat-pendapatan').textContent = formatRupiah(data.summary.totalPendapatan);
+
+                renderActiveOrders(data.activeOrders || []);
+                renderCompletedOrders(data.completedOrders || []);
+            } catch (err) {
+                console.error('Gagal memuat data penjualan:', err);
+            }
+        }
+
+        function renderActiveOrders(orders) {
+            const tbody = document.getElementById('tbody-active-orders');
+            tbody.textContent = '';
+
+            if (orders.length === 0) {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 6;
+                td.className = 'text-center text-muted py-4';
+                td.textContent = 'Semua antrean sudah selesai!';
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+                return;
+            }
+
+            for (const order of orders) {
+                const tr = document.createElement('tr');
+
+                const tdCode = document.createElement('td');
+                tdCode.className = 'fw-bold fs-5';
+                tdCode.textContent = order.kode;
+
+                const tdItems = document.createElement('td');
+                tdItems.textContent = order.items.map((i) => `${i.nama} x${i.qty}`).join(', ');
+
+                const tdNote = document.createElement('td');
+                tdNote.className = 'small text-muted';
+                tdNote.textContent = order.catatan || '-';
+
+                const tdTotal = document.createElement('td');
+                tdTotal.className = 'fw-semibold';
+                tdTotal.textContent = formatRupiah(order.total);
+
+                const tdStatus = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = order.status === 'diproses'
+                    ? 'badge bg-primary rounded-pill px-3 py-2'
+                    : 'badge bg-warning text-dark rounded-pill px-3 py-2';
+                badge.textContent = order.status === 'diproses' ? 'Diproses / Dipanggil' : 'Menunggu';
+                tdStatus.appendChild(badge);
+
+                const tdAction = document.createElement('td');
+                tdAction.className = 'text-end text-nowrap';
+
+                if (order.status === 'menunggu') {
+                    const btnProses = document.createElement('button');
+                    btnProses.type = 'button';
+                    btnProses.className = 'btn btn-sm btn-primary rounded-pill me-1 px-3';
+                    btnProses.textContent = 'Proses';
+                    btnProses.addEventListener('click', () => updateOrderStatus(order.nomor, 'diproses'));
+                    tdAction.appendChild(btnProses);
+                }
+
+                const btnSelesai = document.createElement('button');
+                btnSelesai.type = 'button';
+                btnSelesai.className = 'btn btn-sm btn-success rounded-pill px-3';
+                btnSelesai.textContent = 'Selesai';
+                btnSelesai.addEventListener('click', () => updateOrderStatus(order.nomor, 'selesai'));
+                tdAction.appendChild(btnSelesai);
+
+                tr.append(tdCode, tdItems, tdNote, tdTotal, tdStatus, tdAction);
+                tbody.appendChild(tr);
+            }
+        }
+
+        function renderCompletedOrders(orders) {
+            const tbody = document.getElementById('tbody-completed-orders');
+            tbody.textContent = '';
+
+            if (orders.length === 0) {
+                const tr = document.createElement('tr');
+                const td = document.createElement('td');
+                td.colSpan = 5;
+                td.className = 'text-center text-muted py-4';
+                td.textContent = 'Belum ada riwayat penjualan selesai.';
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+                return;
+            }
+
+            for (const order of orders) {
+                const tr = document.createElement('tr');
+
+                const tdCode = document.createElement('td');
+                tdCode.className = 'fw-bold';
+                tdCode.textContent = order.kode;
+
+                const tdItems = document.createElement('td');
+                tdItems.textContent = order.items.map((i) => `${i.nama} x${i.qty}`).join(', ');
+
+                const tdTotal = document.createElement('td');
+                tdTotal.textContent = formatRupiah(order.total);
+
+                const tdTime = document.createElement('td');
+                tdTime.className = 'small text-muted';
+                tdTime.textContent = new Date(order.waktu).toLocaleString('id-ID');
+
+                const tdStatus = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = 'badge bg-success rounded-pill';
+                badge.textContent = 'Selesai';
+                tdStatus.appendChild(badge);
+
+                tr.append(tdCode, tdItems, tdTotal, tdTime, tdStatus);
+                tbody.appendChild(tr);
+            }
+        }
+
+        async function updateOrderStatus(nomor, status) {
+            try {
+                const res = await fetch(`/api/orders/${nomor}/status`, {
+                    method: 'PATCH',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ status })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAlert(data.error || 'Gagal memperbarui status.', 'danger');
+                    return;
+                }
+                showAlert(data.message, 'success');
+                await Promise.all([loadSellerOrders(), loadPublicQueue()]);
+            } catch {
+                showAlert('Gagal menghubungi server.', 'danger');
+            }
+        }
+
+        document.getElementById('btn-refresh-seller').addEventListener('click', loadSellerOrders);
+
+        // ==================== PANEL ADMIN ====================
+
+        async function loadAdminPanel() {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            await loadMenus();
+            renderAdminMenus();
+
+            try {
+                const res = await fetch('/api/admin/users', { headers: authHeaders() });
+                if (!res.ok) return;
+                const data = await res.json();
+                const tbody = document.getElementById('tbody-admin-users');
+                tbody.textContent = '';
+
+                for (const u of data.users || []) {
+                    const tr = document.createElement('tr');
+                    const tdUser = document.createElement('td');
+                    tdUser.className = 'fw-medium';
+                    tdUser.textContent = u.username;
+
+                    const tdRole = document.createElement('td');
+                    const badge = document.createElement('span');
+                    badge.className = u.role === 'admin'
+                        ? 'badge bg-danger rounded-pill'
+                        : u.role === 'penjual'
+                            ? 'badge bg-primary rounded-pill'
+                            : 'badge bg-secondary rounded-pill';
+                    badge.textContent = u.role;
+                    tdRole.appendChild(badge);
+
+                    tr.append(tdUser, tdRole);
+                    tbody.appendChild(tr);
+                }
+            } catch (err) {
+                console.error('Gagal memuat daftar user:', err);
+            }
+        }
+
+        function renderAdminMenus() {
+            const tbody = document.getElementById('tbody-admin-menus');
+            tbody.textContent = '';
+
+            for (const m of allMenus) {
+                const tr = document.createElement('tr');
+
+                const tdNama = document.createElement('td');
+                tdNama.className = 'fw-medium';
+                tdNama.textContent = m.nama_menu;
+
+                const tdHarga = document.createElement('td');
+                tdHarga.textContent = formatRupiah(m.harga);
+
+                const tdStatus = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = m.tersedia ? 'badge bg-success rounded-pill' : 'badge bg-secondary rounded-pill';
+                badge.textContent = m.tersedia ? 'Tersedia' : 'Habis';
+                tdStatus.appendChild(badge);
+
+                const tdAction = document.createElement('td');
+                tdAction.className = 'text-end';
+                const btnToggle = document.createElement('button');
+                btnToggle.type = 'button';
+                btnToggle.className = m.tersedia
+                    ? 'btn btn-sm btn-outline-secondary rounded-pill px-3'
+                    : 'btn btn-sm btn-outline-success rounded-pill px-3';
+                btnToggle.textContent = m.tersedia ? 'Set Habis' : 'Aktifkan';
+                btnToggle.addEventListener('click', () => toggleMenuAvailability(m.id, !m.tersedia));
+                tdAction.appendChild(btnToggle);
+
+                tr.append(tdNama, tdHarga, tdStatus, tdAction);
+                tbody.appendChild(tr);
+            }
+        }
+
+        async function toggleMenuAvailability(menuId, tersedia) {
+            try {
+                const res = await fetch(`/api/menus/${menuId}`, {
+                    method: 'PATCH',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ tersedia })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAlert(data.error || 'Gagal memperbarui menu.', 'danger');
+                    return;
+                }
+                showAlert(data.message, 'success');
+                await loadMenus();
+            } catch {
+                showAlert('Gagal menghubungi server.', 'danger');
+            }
+        }
+
+        document.getElementById('form-add-menu').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nama_menu = document.getElementById('input-menu-nama').value.trim();
+            const harga = Number(document.getElementById('input-menu-harga').value);
+
+            try {
+                const res = await fetch('/api/menus', {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ nama_menu, harga })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAlert(data.error || 'Gagal menambah menu.', 'danger');
+                    return;
+                }
+                document.getElementById('form-add-menu').reset();
+                showAlert(`Menu "${data.menu.nama_menu}" berhasil ditambahkan.`, 'success');
+                await loadMenus();
+            } catch {
+                showAlert('Gagal menghubungi server.', 'danger');
+            }
+        });
+
+        // ==================== INISIALISASI & AUTO-REFRESH ====================
+
+        updateTampilanKeranjang();
+        loadMenus();
+        loadPublicQueue();
+        restoreSession();
+
+        setInterval(() => {
+            loadPublicQueue();
+            if (currentUser && (currentUser.role === 'penjual' || (currentUser.role === 'admin' && activeTab === 'seller'))) {
+                loadSellerOrders();
+            }
+        }, 5000);
     </script>
 </body>
 </html>
