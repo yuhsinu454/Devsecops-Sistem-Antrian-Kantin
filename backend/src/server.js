@@ -75,6 +75,54 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
+// Daftar harga resmi di server (menggunakan Map untuk mencegah parameter tampering & object injection)
+const MENU_PRICES = new Map([
+  ['Ayam Geprek', 15000],
+  ['Es Teh Manis', 4000],
+  ['Nasi Goreng', 18000],
+]);
+
+let lastQueueNumber = 4; // Melanjutkan dari tampilan awal A04
+
+app.post('/api/orders', (req, res) => {
+  const { items } = req.body || {};
+
+  if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
+    return res.status(400).json({ error: 'Daftar pesanan tidak valid.' });
+  }
+
+  let verifiedTotal = 0;
+  const sanitizedItems = [];
+
+  for (const item of items) {
+    if (!item || typeof item.nama !== 'string' || !MENU_PRICES.has(item.nama)) {
+      return res.status(400).json({ error: 'Menu tidak dikenali.' });
+    }
+    const serverPrice = MENU_PRICES.get(item.nama);
+    verifiedTotal += serverPrice;
+    sanitizedItems.push({ nama: item.nama, harga: serverPrice });
+  }
+
+  lastQueueNumber += 1;
+  const nomorAntrean = `A${String(lastQueueNumber).padStart(2, '0')}`;
+
+  // Structured JSON log untuk kebutuhan audit trail & Grafana Loki
+  console.log(JSON.stringify({
+    timestamp: new Date().toISOString(),
+    level: 'info',
+    event: 'ORDER_CREATED',
+    nomorAntrean,
+    itemCount: sanitizedItems.length,
+    total: verifiedTotal,
+  }));
+
+  return res.status(201).json({
+    message: 'Pesanan berhasil diproses',
+    nomorAntrean,
+    total: verifiedTotal,
+  });
+});
+
 // Menjalankan Server
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
