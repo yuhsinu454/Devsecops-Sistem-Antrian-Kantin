@@ -184,5 +184,5 @@ docker exec kantin_backend node src/seed.js
 ## Tim Pengembang
 
 - **Yuhsinu Syahbani Putra** (`@yuhsinu454`)
-- **Arvi** (`@arvifaith`)
+- **Arvi Mohamad Faith Zeal Beryliyana** (`@arvifaith`)
 - **Dosen Pengampu / Reviewer:** Dr. Yudha Purwanto, S.T., M.T.
